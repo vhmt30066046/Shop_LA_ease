@@ -2,32 +2,15 @@
 
 ## 1. Web Structure Summary
 
-```
-la_shopeace/
-├── server.py                  http.server entry point
-├── init_db.py                 creates tables and loads the CSV
-├── errors.py                  shared error type
-├── interface/                 INTERFACE LAYER
-│   ├── customer/              Customer/App page (index.html, app.js)
-│   ├── admin/                 Administrator page (admin.html, admin.js)
-│   ├── shared/                style.css, common.js
-│   └── api_gateway/           routing, token check, rate limiter, URL parsing
-├── logic/                     APPLICATION LOGIC LAYER
-│   ├── core_engine.py         Core Shopping Engine
-│   ├── auth_service.py        Authorization and Session Service
-│   ├── filter_sort_engine.py  Filter and Sort Engine
-│   ├── cart_wishlist.py       Cart and Wishlist Manager
-│   ├── order_processing.py    Order Processing Module
-│   └── recommendation.py      Recommendation and Trending
-├── data/                      DATA ACCESS AND STORAGE LAYER
-│   ├── database.py            SQLite / PostgreSQL
-│   ├── cache_service.py       cache-aside cache
-│   ├── catalog_loader.py      CSV cleaning and loading
-│   └── product.py             product record
-├── dsa/                       hand-written data structures and algorithms
-├── tests/                     test_dsa.py
-└── tools/                     check_rules.py (scans for banned built-ins)
-```
+All project files are directly in the `LA_Shopeace/` folder. Former subfolder names prefix related files (for example, `dsa_array.py`, `logic_core_engine.py`, and `interface_customer_index.html`) to avoid filename collisions.
+
+- `server.py`, `init_db.py`, and `errors.py`: server, database setup, and shared error type
+- `data_*.py`: database, cache, catalog loading, and product records
+- `dsa_*.py`: hand-written data structures and algorithms
+- `logic_*.py`: shopping engine and business logic
+- `interface_*.py`, `interface_*.html`, `interface_*.js`, and `interface_*.css`: API gateway and web assets
+- `test_dsa.py` and `check_rules.py`: tests and rule checker
+- `README.md`, `requirements.txt`, and `Procfile`: documentation, dependencies, and deployment start command
 
 Request flow: page → API Gateway → Core Engine → module → Cache → Database.
 
@@ -85,37 +68,23 @@ Open <http://127.0.0.1:8000> (shop: click **Register** first) or <http://127.0.0
 **4. Tests and rule check (optional)**
 
 ```bash
-python -m unittest discover -s tests
-python tools/check_rules.py
+python -m unittest discover -s .
+python check_rules.py
 ```
 
-## 4. Permanent Public URL (Render + Neon)
+## 4. Deploy from GitHub (Railway or another Python host)
 
-Localhost links are not public URLs. To keep a shareable HTTPS address after closing your computer, deploy the app to a hosting service. This repository includes `render.yaml` for Render; the service's assigned `https://<service-name>.onrender.com` address remains the same across restarts while the service exists. On Render's free plan the service may sleep when idle, so the first visit can take a little while to load.
+Push the project root (the folder containing `server.py`, `requirements.txt`, and `Procfile`) to GitHub, then create a Python service from that repository.
 
-1. Put this project in a GitHub repository.
-2. Create a PostgreSQL project at <https://neon.tech> and copy its connection string.
-3. If you have the Kaggle CSV, load it into Neon from your computer before deploying. In PowerShell, set the connection string (replace the placeholder), then run:
+- **Build command:** `pip install -r requirements.txt`
+- **Start command:** `python server.py` (also declared in `Procfile`)
+- **Environment:** The app listens on `0.0.0.0` by default and uses the `PORT` assigned by the host. Set `ADMIN_PASSWORD` to a unique, strong password before going public.
+- **Database:** For persistent production data, attach a PostgreSQL database and set `DATABASE_URL` to its connection string. Railway's PostgreSQL service can provide this variable. Neon and other PostgreSQL providers work too. SQLite is suitable for local development, but most hosts use temporary filesystems, so its data may be lost on redeploy/restart unless you configure a persistent volume and set `DB_PATH` to its mounted path.
 
-   ```powershell
-   $env:DATABASE_URL="postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require"
-   python -m pip install -r requirements.txt
-   python init_db.py --csv shopee_cleaned.csv
-   ```
-
-   If you do not have the CSV, the app adds its demo products at startup.
-4. In the Render dashboard, choose **New → Blueprint**, connect the GitHub repository, and deploy. Render reads `render.yaml` and asks you to provide `DATABASE_URL` and `ADMIN_PASSWORD`. Set `DATABASE_URL` to the Neon connection string and choose a unique, strong admin password; do not use the local demo password `12345678`.
-5. Once deployment is live, open the HTTPS URL shown by Render. The shop is at that URL; the admin page is the same URL with `/admin` appended. Use username `admin` and the `ADMIN_PASSWORD` value you set in Render.
-
-The app's database and admin password are kept in Neon and Render environment variables, not in this repository. Do not share or commit the database connection string. A custom domain can also be attached in Render's dashboard.
-
-## 5. PostgreSQL on Neon for Other Hosts
-
-Set `DATABASE_URL` to the Neon connection string and install the PostgreSQL driver:
+Railway can deploy the GitHub repository directly; use the build and start commands above if they are not detected automatically. After deployment, open the service URL; the shop is at `/` and the admin page is at `/admin` (username `admin`, password from `ADMIN_PASSWORD`). Do not commit database URLs, passwords, or other secrets. The app adds demo products on first startup; if you want to load the Kaggle catalog into PostgreSQL, run `init_db.py` once with `DATABASE_URL` set and the CSV available:
 
 ```powershell
 $env:DATABASE_URL="postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require"
 python -m pip install -r requirements.txt
+python init_db.py --csv shopee_cleaned.csv
 ```
-
-For a hosting service, bind to `0.0.0.0` and use the port provided by the host. Set `ADMIN_PASSWORD` to a unique secret before exposing the app publicly. Loading full descriptions uses a noticeable part of a free Neon plan's storage; check your quota.

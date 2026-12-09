@@ -8,14 +8,14 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from data.database import Database
-from dsa.hash_map import HashMap
-from dsa.json_tools import obj, parse_json, to_json
-from dsa.number_tools import int_to_text, parse_int
-from dsa.text_tools import starts_with
-from interface.api_gateway.gateway import ApiGateway
-from interface.api_gateway.http_tools import split_url
-from logic.core_engine import ShoppingEngine
+from data_database import Database
+from dsa_hash_map import HashMap
+from dsa_json_tools import obj, parse_json, to_json
+from dsa_number_tools import int_to_text, parse_int
+from dsa_text_tools import starts_with
+from interface_api_gateway_gateway import ApiGateway
+from interface_api_gateway_http_tools import split_url
+from logic_core_engine import ShoppingEngine
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 MAX_BODY = 65536
@@ -28,13 +28,13 @@ def static_files():
     """Only these URLs can be read, so path tricks like /../ are impossible."""
     files = HashMap()
     for url, path, kind in (
-            ("/", "customer/index.html", HTML),
-            ("/admin", "admin/admin.html", HTML),
-            ("/style.css", "shared/style.css", CSS),
-            ("/common.js", "shared/common.js", JS),
-            ("/app.js", "customer/app.js", JS),
-            ("/admin.js", "admin/admin.js", JS)):
-        files.put(url, (ROOT + "/interface/" + path, kind))
+            ("/", "interface_customer_index.html", HTML),
+            ("/admin", "interface_admin_admin.html", HTML),
+            ("/style.css", "interface_shared_style.css", CSS),
+            ("/common.js", "interface_shared_common.js", JS),
+            ("/app.js", "interface_customer_app.js", JS),
+            ("/admin.js", "interface_admin_admin.js", JS)):
+        files.put(url, (ROOT + "/" + path, kind))
     return files
 
 
@@ -268,7 +268,7 @@ def main():
     engine = ShoppingEngine(database)
     if engine.catalog.products.size == 0:
         sys.stdout.write("WARNING: no products. Run init_db.py first (see README).\n")
-    host = os.environ.get("HOST", "127.0.0.1")
+    host = os.environ.get("HOST", "0.0.0.0")
     port = parse_int(os.environ.get("PORT"), 8000)
     server = ThreadingHTTPServer((host, port), make_handler(ApiGateway(engine)))
     sys.stdout.write(

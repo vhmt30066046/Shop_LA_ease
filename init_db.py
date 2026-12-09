@@ -7,9 +7,9 @@ If the environment variable DATABASE_URL is set, PostgreSQL is used instead.
 """
 import sys
 
-from data.catalog_loader import load_csv
-from data.database import Database
-from dsa.number_tools import int_to_text, parse_number
+from data_catalog_loader import load_csv
+from data_database import Database
+from dsa_number_tools import int_to_text, parse_number
 
 
 def say(text):
