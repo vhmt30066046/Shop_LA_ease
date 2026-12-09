@@ -1,0 +1,4 @@
+shopeace.db
+*.csv
+__pycache__/
+.env
